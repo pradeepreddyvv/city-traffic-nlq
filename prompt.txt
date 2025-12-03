@@ -1,0 +1,7 @@
+Mongodb is running inside 
+ec2 onstance the pem file is here sp is the aws ec2 address. 
+write a script to connect to ec2 using a simple python script if you are 
+
+
+
+take reference of 

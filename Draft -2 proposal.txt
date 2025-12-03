@@ -1,0 +1,292 @@
+﻿CSE 512: Distributed Database Systems 
+                            PHASE 1: GROUP PROJECT PROPOSAL
+Project Title:
+CityTraffic NLQ: Conversational Traffic Analytics
+Team Name and Members:
+Ashish Raj Shekhar, 1223100216
+Sai Amulya Pingili, 1234300186
+Venkata Pradeep Reddy Venuthurla, 1237937716
+Vemula Thushar Reddy, 1238220752
+Team: Group 31
+1. Introduction 
+Background: Technologies like Internet of Things have made it possible to store data using sensors which are very useful to track an application in real-time applications like traffic monitoring. Data generated from cities like New York can be used to analyze traffic patterns,and  identify collisions. The data generated cannot be simply stored in traditional databases, which moves us to use distributed data systems for various reasons like horizontal scalability, reducing latency, fault tolerance, and supporting real-time analytics while storing the data parallely. 
+
+
+Problem Statement: While current traffic management systems focus on processing data and storing them, most of them lack the interaction and real-time insights. Addressing this pain point we aim to build a real-time analytical platform which will not only allow users to see current traffic updates, but also lets the user query about traffic analytics dynamically through a natural language  interface. 
+
+
+Objective:
+1. Build a distributed data system for storing spatial data using sharding by geohash.
+2. Implement low-latency for time and spatial aggregation.
+3. Demonstrate fault tolerance with replication and tunable consistency under node failure
+4. Build a natural language interface for users to query about traffic using natural language.
+5. Build an interactive dashboard with map based visualization highlighting results based on query by user.
+2. Project Description
+2.1 System Design
+The proposed system is designed as a multi-layered distributed architecture that supports scalable, fault-tolerant, and low-latency analytics. The overall flow is as follows:
+1. Data Source:
+Real-time crash and traffic datasets are ingested from the NYC Open Data (SODA/SoQL API). Real-time data is ingested from NYC Open Data (SODA/SoQL API) which contains information of traffic and crashes in NYC.
+
+2. ETL Orchestration:
+Apache Airflow will be used to orchestrate daily scheduled ETL jobs (executed every 6 hours (four times daily)) that extracts crash data using PyMongo. The data is then transformed as per requirements of data storage and loaded into the distributed database.
+
+3. Distributed Database:
+To implement a distributed database we will be using MongoDB Atlas for storing main data with sharding by geohash for spatial partitioning and replication. 
+
+4. Backend API:
+A Python Flask service, integrated with Motor (asynchronous MongoDB driver), exposes RESTful endpoints for structured queries. This layer manages query processing, caching, and interaction with both the database and the query engine.
+
+5. Natural-Language Query Engine:
+Built on MongoDB Atlas Vector Search, this layer translates user text queries (e.g., “show recent crashes near Times Square”) into structured filters for real-time data retrieval.
+
+6. Frontend UI:
+The frontend is planned to be developed using React and integrated with Leaflet.js for mapping, Plotly Dash to display meaningful KPIs such as crash frequency, hotspot zones, and time-based patterns in the visualization, and real-time dashboards.
+
+7. Monitoring and Logging:
+Prometheus and Grafana track system performance, query latency, and availability metrics, enabling effective monitoring and anomaly detection. For effective monitoring and anomaly detection we need to track system performance, availability metrics and and query latency
+8. Deployment:
+ The entire system is containerized and managed via Docker Compose, ensuring reproducibility and ease of deployment.
+
+
+High-Level Architecture Diagram:
+  
+
+Key Design Considerations
+   * Data Partitioning: Spatial sharding using geohash for location-based query optimization.
+
+   * Replication Strategy: MongoDB’s built-in replication ensures high availability and read scalability.
+
+   * Fault Tolerance: Automatic node failover and tunable consistency levels maintain service continuity during failures.
+
+   * Query Processing: Hybrid query engine supporting both structured and semantic (vector) queries.
+2.2 Implementation 
+Technology Stack
+Layer
+	Technology
+	Purpose
+	Data Source
+	NYC Open Data (SODA/SoQL API)
+	Real-time crash dataset
+	ETL Orchestration
+	Apache Airflow
+	Scheduled incremental ingestion
+	Distributed Database
+	MongoDB Atlas (Sharded Cluster + Vector Search)
+	Spatial + temporal partitioning, embedding search
+	Backend API
+[a]	
+Python Flask + Motor (async)
+	REST endpoints for structured queries
+	Natural-Language Query Engine
+	MongoDB Atlas Vector Search
+	Translates text queries into filters
+	Frontend UI
+	React + Leaflet.js + Plotly Dash
+	Maps, charts, and query interface
+	Monitoring
+	Prometheus + Grafana
+	Throughput, latency, and availability metrics
+	Deployment
+	Docker Compose
+	Reproducible, containerized environment
+	
+
+
+
+Implementation Phases
+
+
+      1. ETL Pipeline Construction: Build ingestion DAGs, data cleaning, incremental loading
+
+      2. Database Setup: Configure shards, replication, vector indexes
+
+      3. Backend: Build API, integrate vector search and structured queries
+
+      4. Frontend: Build UI components and dashboards linked to APIs
+
+      5. Monitoring & Deployment: Integrate metrics, deploy via Docker Compose, test system health
+
+      6. Validation & Demonstration: Stress testing, failover simulation, end-to-end demo
+
+
+2.3 Data Strategy
+The system relies on NYC Open Data’s publicly available crash dataset, accessed through the SODA/SoQL API. This dataset includes geospatial, temporal, and categorical attributes such as:
+         * Crash timestamps (ISO formatted)
+
+         * Latitude and longitude
+
+         * Contributing factors (e.g., driver inattention, speeding)
+
+         * Vehicle types and injury counts
+Data Handling Approach
+            * Selection: Only relevant fields (time, location, cause, severity) are extracted for efficient querying.
+
+            * Transformation: Data is cleaned, normalized and timestamped in ISO 8601 format for consistency across systems along with necessary transformations as per optimization and aggregation requirements.
+
+            * Storage: Data is stored in a sharded, replicated MongoDB cluster for parallel access and high availability.
+
+            * Privacy and Compliance:API access follows NYC’s open data licensing and usage terms.
+3. Methodology 
+Milestone 1 – Partition & Distribution
+               * Configure 3-shard MongoDB cluster.
+
+               * Implement compound shard key, validate balanced distribution with sh.status().
+
+               * Create required indexes and test shard pruning.
+
+Milestone 2 – Replication & Query Engine
+                  * Build Flask endpoints for structured and vector queries.
+
+                  * Test replica recovery and consistency during failover.
+
+                  * Benchmark query latency for structured vs. NLQ-based searches.
+
+Milestone 3 – Interactive Analytics & Visualization
+                     * Connect the Plotly Dash dashboard to Flask APIs and Mongo Vector Search.
+
+                     * Integrate React + Leaflet map for district highlighting.
+
+                     * Link Prometheus metrics to Dash system panel for real-time performance visualization.
+
+
+
+
+
+
+
+
+
+4. Evaluation Plan
+4.1 Metrics for Evaluation
+
+
+Category 
+	Metric 
+	What it measures / Goal 
+	Measurement Method (Tool)
+	Ingestion 
+	Throughput (rows/sec) 
+	Sustained backfill and steady-state ingest; incremental lag under continuous updates. 
+	Airflow task logs; Prometheus counters; per-batch sizes and durations.
+	Query Latency 
+	P50/P95 latency (ms) 
+	End-to-end response time for spatial-temporal queries at typical radii/time windows. 
+	Locust benchmarks; server timings; use $explain to confirm targeted reads.
+	NLQ Quality 
+	Intent match & parameter-fill accuracy 
+	Correct template selection and accurate location/time parameters for NLQ. 
+	Labeled test set; compare NLQ output to ground-truth filters.
+	Scalability 
+	QPS vs. # shards; speedup factor 
+	Throughput and latency trends as shards/nodes increase. 
+	Shard scaling tests with fixed workload; track throughput and latency.
+	Availability 
+	Failover recovery (RTO); success rate 
+	Service continuity during node loss and recovery time. 
+	MongoDB Atlas monitoring; controlled failover/step-down drills.
+	Visualization UX 
+	Chart & map refresh time (ms) 
+	Time from NLQ/filters to updated charts and overlays. 
+	Dash logs; browser performance timings.
+	Storage Overhead 
+	Index & replica overhead 
+	Index size vs. raw data; rollup footprint per collection. 
+	db.stats(); storage engine stats.
+	Fault Tolerance 
+	Query success under outage; durability 
+	Correctness and write durability during failover or partitions. 
+	Controlled failover/partition tests; writeConcern/readConcern variations.
+	Consistency & Freshness 
+	Read-your-writes rate; staleness (s) 
+	How quickly new writes are visible at chosen read concerns. 
+	Canary writes followed by timed reads; primary vs. majority reads comparison.
+	4.2. Expected Outcome 
+Performance
+                        * The distributed design is expected to deliver strong performance and near-linear scalability as additional nodes are added. Because data is partitioned by both geohash (location) and day (time), each query accesses only a small portion of the dataset instead of scanning the entire city. Typical spatial-temporal queries such as “crashes near Brooklyn Park the last 48 hours” should return results in under one second (P95 latency) once indexes are warmed.
+                        * During ingestion, multiple nodes will write in parallel, allowing the system to handle thousands of new crash records with minimal end-to-end lag. As the cluster scales from two to four nodes, throughput should increase almost linearly while query latency decreases, demonstrating the benefits of horizontal scaling. A replication factor of three (RF = 3) ensures continuous availability even if one node fails, while quorum-based reads and writes preserve consistency without data loss. Overall, these outcomes will show that a well-sharded and replicated distributed database can manage continuously growing, real-time city data with high speed and reliability.
+
+
+Smart memory management : 
+                        * The system is designed to handle large volumes of data efficiently, without slowing down or consuming unnecessary storage. By dividing records by location and day, each node stores only a small geographic and temporal slice of the total dataset, making lookups faster and storage lighter. Hourly and daily summary tables will keep counts and totals for older data so that long-term queries can rely on these small rollups instead of scanning millions of detailed records.
+                        * To control database growth, automatic cleanup rules and compaction will remove or merge outdated data. Maintaining three copies of each record ensures reliability while avoiding excessive duplication. Together, these techniques enable fast access to recent data, efficient storage for historical information, and predictable resource use even as new crash and camera data continues to arrive.
+
+
+Interface for natural language query:
+
+
+                        * A simple wrapper on MongoDB Atlas Vector Search will be added for the users to input queries. In Atlas, we’ll keep a small library of example questions, schema notes, and parameterized aggregation templates, each stored with an embedding and a Vector Search index. When someone asks a question, we embed it, use $vectorSearch to find the closest template, then fill in the location (geocode → point/tiles/radius) and time window. We run that template as a safe aggregation on our sharded collections. The reply includes the answer and the filters we applied (dates, area) so users can see exactly how it was computed. Because search and data live in the same Atlas cluster, responses are fast; and we can keep improving accuracy over time by adding more examples, without major code changes, so non-technical users can get trustworthy, city-scale insights in their own words.
+Visualization
+                        * The Plotly Dash dashboard provides live, exploratory analytics: heatmaps, time trends, and contextual map overlays. Together, these components turn distributed query results into actionable visual insights.
+
+
+Timeline 
+Milestone
+	Start Date
+	End Date
+	Team Member
+	Dataset exploration, cluster setup
+	2025-10-06
+	2025-10-12
+	ALL
+	Airflow ETL pipelines
+	2025-10-13
+	2025-10-19
+	ALL
+	Flask API + vector search integration
+	2025-10-20
+	2025-10-26
+	Thushar, Pradeep
+	Plotly Dash dashboard and NLQ box
+	2025-10-27
+	2025-11-02
+	Ashish,Amulya
+	React + Leaflet visualization linking
+	2025-11-03
+	2025-11-09
+	Pradeep,Amulya
+	Monitoring + performance evaluation
+	2025-11-10
+	2025-11-16
+	Ashish,Thushar
+	Final testing + documentation
+	2025-11-17
+	2025-11-23
+	All
+	
+
+
+
+Conclusion
+This project is driven to deliver a distributed geo-temporal analytics platform with Gen-AI insights for users that unites scalable data engineering with intuitive human interaction.
+By combining MongoDB Atlas (with Vector Search), Flask, Airflow, React, and Plotly Dash, the system provides end-to-end data ingestion, distributed storage, and natural-language analytics in a fault-tolerant architecture.
+The addition of NLQ processing and map-based result visualization bridges database systems and AI, illustrating how modern distributed technologies can democratize data exploration for smart-city insights and real-time public safety analysis.
+
+
+
+
+References
+                        1. Taylor Arnold, An Entropy Maximizing Geohash for Distributed Spatiotemporal Database Indexing (2015). (https://arxiv.org/abs/1506.05158)
+
+                        2. Siamak Solat, Sharding Distributed Databases: A Critical Review (2024). (https://arxiv.org/abs/2404.04384)
+
+                        3. MongoDB, Atlas Vector Search Overview. (https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/)
+
+                        4. MongoDB, Run Vector Search Queries / Vector Search Stage. (https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-stage/)
+
+                        5. Stella Ovikwu Amelia & Santiago Ríos, Sharding Strategies and Their Impact on Distributed Database Performance. (https://www.researchgate.net/profile/Stella-Amelia/publication/391773103_Sharding_Strategies_and_Their_Impact_on_Distributed_Database_Performance/links/68265887026fee1034f8680f/Sharding-Strategies-and-Their-Impact-on-Distributed-Database-Performance.pdf)
+
+                        6. “GeoMesa — spatio-temporal index built on geohash” (Wikipedia). (https://en.wikipedia.org/wiki/GeoMesa)
+
+                        7. Geohash (Wikipedia). (https://en.wikipedia.org/wiki/Geohash)
+
+                        8. MongoDB, Atlas Vector Search Tutorials. (https://www.mongodb.com/docs/atlas/atlas-vector-search/tutorials/)
+
+
+[a]1. P/S
+2.S/A
+3.P/T
+4.A/S
+5.S/A
+6.A/T
+7. T/P
+8. T/A
